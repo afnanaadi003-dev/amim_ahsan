@@ -8,6 +8,7 @@
   const LIB = window.PACE_LIBRARY || { books: [], films: [] };
   const STORE_KEY = 'pace.v2';
   const SRC_SITE = 'https://afnanaadi003-dev.github.io/amimahsanarchive/';
+  const SCRIPT_SITE = 'https://afnanaadi003-dev.github.io/aiscriptgenerator/';
 
   const app = document.getElementById('app');
   const header = document.getElementById('site-header');
@@ -124,6 +125,9 @@
         ${navItem('home', 'Home', '⌂', { active: state.view === 'home' })}
         ${navItem('library', 'Books', '▤', { tab: 'book', count: LIB.books.length, active: booksActive })}
         ${navItem('films', 'Films', '▶', { tab: 'film', count: LIB.films.length, active: filmsActive })}
+        <a class="side-link side-ext" href="${SCRIPT_SITE}" target="_blank" rel="noopener">
+          <span class="ic" aria-hidden="true">✎</span><span class="lbl">Script Writer</span><span class="ext" aria-hidden="true">↗</span>
+        </a>
         ${navItem('library', 'All titles', '❖', { tab: 'all', count: LIB.books.length + LIB.films.length, active: state.view === 'library' && state.tab === 'all' })}
       </div>
       ${current ? `<div class="side-group">
@@ -188,6 +192,7 @@
         <button data-view="home" class="${state.view === 'home' ? 'active' : ''}">Home</button>
         <button data-view="library" data-tab="book" class="${state.view === 'library' && state.tab === 'book' ? 'active' : ''}">Books</button>
         <button data-view="films" data-tab="film" class="${state.view === 'films' ? 'active' : ''}">Films</button>
+        <a class="nav-ext" href="${SCRIPT_SITE}" target="_blank" rel="noopener">Script Writer <span aria-hidden="true">↗</span></a>
       </nav>
       <span class="badge-free">Free · no login</span>
       <form class="search" role="search">
