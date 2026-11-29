@@ -6,6 +6,7 @@
   'use strict';
 
   const LIB = window.PACE_LIBRARY || { books: [], films: [] };
+  const BN = window.PACE_BN || { folder: 'জবর দে', books: [] };
   const STORE_KEY = 'pace.v2';
   const SRC_SITE = 'https://afnanaadi003-dev.github.io/amimahsanarchive/';
   const SCRIPT_SITE = 'https://afnanaadi003-dev.github.io/aiscriptgenerator/';
@@ -51,6 +52,7 @@
     opts = opts || {};
     state.view = view;
     if (view !== 'reader' && view !== 'cinema') state.reading = null;
+    if (view !== 'bn-reader') state.bn = null;
     if (opts.tab) state.tab = opts.tab;
     else if (view === 'films') state.tab = 'film';
     else if (view === 'library' || view === 'home') state.tab = 'all';
@@ -64,13 +66,15 @@
     let h = '#/' + state.view;
     if (state.view === 'reader' && state.reading) h += '/' + state.reading.id + '/' + (state.reading.index + 1);
     if (state.view === 'cinema' && state.watching) h += '/' + state.watching.id + '/' + (state.watching.index + 1);
-    if (location.hash !== h) history.replaceState(null, '', h);
+    if (state.view === 'bn-reader' && state.bn) h += '/' + state.bn.slug + '/' + (state.bn.index + 1);
+    if (location.hash !== encodeURI(h)) history.replaceState(null, '', h);
   }
 
   function readHash() {
-    const m = location.hash.match(/^#\/(\w+)(?:\/(\d+))?(?:\/(\d+))?/);
+    const m = location.hash.match(/^#\/([\w-]+)(?:\/([^/]+))?(?:\/(\d+))?/);
     if (!m) return null;
-    return { view: m[1], id: m[2] != null ? +m[2] : null, index: m[3] != null ? +m[3] - 1 : 0 };
+    const raw = m[2] != null ? decodeURIComponent(m[2]) : null;
+    return { view: m[1], slug: raw, id: raw != null && /^\d+$/.test(raw) ? +raw : null, index: m[3] != null ? +m[3] - 1 : 0 };
   }
 
   /* ---------------- chrome ---------------- */
@@ -125,6 +129,22 @@
         ${navItem('home', 'Home', '⌂', { active: state.view === 'home' })}
         ${navItem('library', 'Books', '▤', { tab: 'book', count: LIB.books.length, active: booksActive })}
         ${navItem('films', 'Films', '▶', { tab: 'film', count: LIB.films.length, active: filmsActive })}
+        <div class="side-expander ${state.bnOpen || state.view === 'bn' || state.view === 'bn-reader' ? 'open' : ''}">
+          <button class="side-link side-toggle ${state.view === 'bn' || state.view === 'bn-reader' ? 'active' : ''}" type="button" data-bn-toggle aria-expanded="${!!(state.bnOpen || state.view === 'bn' || state.view === 'bn-reader')}">
+            <span class="ic" aria-hidden="true">অ</span>
+            <span class="lbl">বাংলা বই <em>Bengali</em></span>
+            <span class="cnt">${BN.books.length}</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="side-sub">
+            <button class="side-link side-sub-item ${state.view === 'bn' ? 'active' : ''}" type="button" data-bn-all>
+              <span class="lbl">সব বই <em>All books</em></span>
+            </button>
+            ${BN.books.map(b => `<button class="side-link side-sub-item ${state.view === 'bn-reader' && state.bn && state.bn.slug === b.slug ? 'active' : ''}" type="button" data-bn-book="${b.slug}">
+              <span class="lbl">${esc(b.title)}</span>
+            </button>`).join('')}
+          </div>
+        </div>
         <a class="side-link side-ext" href="${SCRIPT_SITE}" target="_blank" rel="noopener">
           <span class="ic" aria-hidden="true">✎</span><span class="lbl">Script Writer</span><span class="ext" aria-hidden="true">↗</span>
         </a>
@@ -174,6 +194,21 @@
         setNav(false);
       });
     });
+    const bnToggle = sidebar.querySelector('[data-bn-toggle]');
+    if (bnToggle) {
+      bnToggle.addEventListener('click', () => {
+        const exp = sidebar.querySelector('.side-expander');
+        const open = !exp.classList.contains('open');
+        state.bnOpen = open;
+        exp.classList.toggle('open', open);
+        bnToggle.setAttribute('aria-expanded', String(open));
+      });
+    }
+    const bnAll = sidebar.querySelector('[data-bn-all]');
+    if (bnAll) bnAll.addEventListener('click', () => { go('bn'); setNav(false); });
+    sidebar.querySelectorAll('[data-bn-book]').forEach(el => {
+      el.addEventListener('click', () => { stopBnPlay(); openBn(el.dataset.bnBook, 0); setNav(false); });
+    });
     if (sidebar) {
       sidebar.querySelectorAll('[data-genre-link]').forEach(el => {
         el.classList.toggle('active', state.view === 'library' && state.genre === el.dataset.genreLink);
@@ -192,6 +227,14 @@
         <button data-view="home" class="${state.view === 'home' ? 'active' : ''}">Home</button>
         <button data-view="library" data-tab="book" class="${state.view === 'library' && state.tab === 'book' ? 'active' : ''}">Books</button>
         <button data-view="films" data-tab="film" class="${state.view === 'films' ? 'active' : ''}">Films</button>
+        <div class="nav-drop ${state.view === 'bn' || state.view === 'bn-reader' ? 'is-active' : ''}">
+          <button class="nav-drop-btn" type="button" data-view="bn" aria-haspopup="true" aria-expanded="false">বাংলা বই <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" role="menu">
+            <span class="nav-menu-head">জবর দে · Bengali books</span>
+            <a href="#/bn" role="menuitem"><b>সব বই</b><span>All ${BN.books.length} books</span></a>
+            ${BN.books.map(b => `<a href="#/bn-reader/${b.slug}/1" role="menuitem"><b>${esc(b.title)}</b><span>${esc(b.latin)} · ${b.pages.length} pages</span></a>`).join('')}
+          </div>
+        </div>
         <a class="nav-ext" href="${SCRIPT_SITE}" target="_blank" rel="noopener">Script Writer <span aria-hidden="true">↗</span></a>
       </nav>
       <span class="badge-free">Free · no login</span>
@@ -207,6 +250,25 @@
         go(b.dataset.view, b.dataset.tab ? { tab: b.dataset.tab } : {});
       });
     });
+
+    const drop = header.querySelector('.nav-drop');
+    if (drop) {
+      const btn = drop.querySelector('.nav-drop-btn');
+      const setOpen = on => {
+        drop.classList.toggle('open', on);
+        btn.setAttribute('aria-expanded', String(on));
+      };
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        if (window.matchMedia('(hover: none)').matches) { setOpen(!drop.classList.contains('open')); }
+        else { go('bn'); }
+      });
+      drop.addEventListener('mouseenter', () => setOpen(true));
+      drop.addEventListener('mouseleave', () => setOpen(false));
+      drop.addEventListener('focusin', () => setOpen(true));
+      drop.addEventListener('focusout', e => { if (!drop.contains(e.relatedTarget)) setOpen(false); });
+      drop.querySelectorAll('.nav-menu a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+    }
     const form = header.querySelector('.search');
     const input = header.querySelector('#q');
     form.addEventListener('submit', e => {
@@ -378,6 +440,156 @@
   }
 
   window.setGenre = function (g) { state.genre = g; render(); };
+
+  /* ---------------- Bengali books (Jobor De) ---------------- */
+  const bnBook = slug => BN.books.find(b => b.slug === slug);
+  const bnNum = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]);
+
+  function bnCard(b) {
+    const first = b.pages[0] ? b.pages[0].src : '';
+    return `<article class="card bn-card" data-bn="${b.slug}" tabindex="0" role="button" aria-label="${esc(b.title)}">
+      <div class="cover bn-cover">
+        ${first ? `<img src="${esc(first)}" alt="" loading="lazy">` : ''}
+        <span class="bn-tag">বাংলা</span>
+      </div>
+      <h3>${esc(b.title)}</h3>
+      <p class="sub">${esc(b.latin)}</p>
+      <div class="meta"><span>${b.pages.length} pages</span><span>PDF scan</span></div>
+    </article>`;
+  }
+
+  function renderBnList() {
+    setImmersive(false);
+    app.innerHTML = `
+      <div class="section-head">
+        <h2>বাংলা বই <span class="ournal">জবর দে</span></h2>
+        <p>Bengali books from the Jobor De collection, read page by page</p>
+        <span class="spacer"></span>
+        <span class="count">${BN.books.length} books · ${BN.books.reduce((a, b) => a + b.pages.length, 0)} pages</span>
+      </div>
+      <div class="grid bn-grid">${BN.books.map(bnCard).join('')}</div>`;
+    app.querySelectorAll('[data-bn]').forEach(el => {
+      const open = () => openBn(el.dataset.bn, 0);
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+  }
+
+  function openBn(slug, pageIndex) {
+    const b = bnBook(slug);
+    if (!b) return;
+    setImmersive(true);
+    state.view = 'bn-reader';
+    state.bn = { slug, index: clamp(pageIndex || 0, 0, b.pages.length - 1) };
+    prefs.lastBn = { slug, index: state.bn.index };
+    savePrefs();
+    renderBnReader();
+    syncHash();
+  }
+
+  function goBnPage(n) {
+    const b = state.bn && bnBook(state.bn.slug);
+    if (!b) return;
+    state.bn.index = clamp(n, 0, b.pages.length - 1);
+    prefs.lastBn = { slug: b.slug, index: state.bn.index };
+    savePrefs();
+    renderBnReader(true);
+    syncHash();
+  }
+
+  function renderBnReader(keepScroll) {
+    const b = bnBook(state.bn.slug);
+    if (!b) return;
+    const i = state.bn.index;
+    const page = b.pages[i];
+    const others = BN.books.filter(o => o.slug !== b.slug);
+
+    app.innerHTML = `
+      <div class="bn-player">
+        <div class="bn-topbar">
+          <button class="icon-btn bn-back" type="button" aria-label="Back to Bengali books">←</button>
+          <div class="bn-title">
+            <b>${esc(b.title)}</b>
+            <span>${esc(b.latin)} · ${esc(b.subtitle || '')}</span>
+          </div>
+          <span class="bn-count">পৃষ্ঠা ${bnNum(i + 1)} / ${bnNum(b.pages.length)}</span>
+        </div>
+
+        <div class="bn-stage">
+          <button class="bn-nav prev" type="button" aria-label="Previous page" ${i === 0 ? 'disabled' : ''}>‹</button>
+          <figure class="bn-sheet"><img src="${esc(page.src)}" alt="${esc(b.title)} — page ${i + 1}"></figure>
+          <button class="bn-nav next" type="button" aria-label="Next page" ${i === b.pages.length - 1 ? 'disabled' : ''}>›</button>
+        </div>
+
+        <div class="bn-controls">
+          <button class="play-btn bn-play" type="button" aria-label="Play pages">
+            <span aria-hidden="true">▶</span>
+          </button>
+          <button class="icon-btn bn-prev" type="button" aria-label="Previous page">⏮</button>
+          <input class="bn-slider" type="range" min="1" max="${b.pages.length}" value="${i + 1}" step="1" aria-label="Page slider">
+          <button class="icon-btn bn-next" type="button" aria-label="Next page">⏭</button>
+          <span class="bn-time" data-page="${i + 1}" data-total="${b.pages.length}" aria-live="polite">${bnNum(i + 1)} / ${bnNum(b.pages.length)}</span>
+          <button class="icon-btn bn-full" type="button" aria-label="Fullscreen">⛶</button>
+        </div>
+
+        <div class="bn-tools">
+          <button class="icon-btn bn-zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button class="icon-btn bn-zoom-in" type="button" aria-label="Zoom in">+</button>
+          <span class="bn-hint">Arrow keys flip pages · Space plays</span>
+        </div>
+
+        <aside class="bn-side">
+          <h2>এই সিরিজের অন্য বই</h2>
+          <p class="bn-side-sub">More books from জবর দে</p>
+          ${others.map(o => `
+            <button class="bn-sugg" type="button" data-sugg="${o.slug}">
+              <span class="bn-sugg-img">${o.pages[0] ? `<img src="${esc(o.pages[0].src)}" alt="" loading="lazy">` : ''}</span>
+              <span class="bn-sugg-tx"><b>${esc(o.title)}</b><span>${esc(o.latin)}</span><span>${o.pages.length} pages</span></span>
+            </button>`).join('')}
+        </aside>
+      </div>`;
+
+    const $ = s => app.querySelector(s);
+    $('.bn-back').addEventListener('click', () => { go('bn'); });
+    $('.bn-nav.prev').addEventListener('click', () => goBnPage(i - 1));
+    $('.bn-nav.next').addEventListener('click', () => goBnPage(i + 1));
+    $('.bn-prev').addEventListener('click', () => goBnPage(i - 1));
+    $('.bn-next').addEventListener('click', () => goBnPage(i + 1));
+    $('.bn-slider').addEventListener('input', e => goBnPage(+e.target.value - 1));
+    $('.bn-play').addEventListener('click', toggleBnPlay);
+    $('.bn-full').addEventListener('click', () => {
+      const stage = $('.bn-stage');
+      if (!document.fullscreenElement) stage.requestFullscreen && stage.requestFullscreen();
+      else document.exitFullscreen();
+    });
+    let zoom = 1;
+    const sheet = $('.bn-sheet');
+    const applyZoom = () => { sheet.style.transform = `scale(${zoom})`; sheet.classList.toggle('zoomed', zoom > 1); };
+    $('.bn-zoom-in').addEventListener('click', () => { zoom = Math.min(3, zoom + 0.2); applyZoom(); });
+    $('.bn-zoom-out').addEventListener('click', () => { zoom = Math.max(1, zoom - 0.2); applyZoom(); });
+    app.querySelectorAll('[data-sugg]').forEach(el => {
+      el.addEventListener('click', () => { stopBnPlay(); openBn(el.dataset.sugg, 0); });
+    });
+    if (!keepScroll) window.scrollTo({ top: 0 });
+  }
+
+  let bnTimer = null;
+  function stopBnPlay() {
+    if (bnTimer) { clearInterval(bnTimer); bnTimer = null; }
+    const btn = app.querySelector('.bn-play');
+    if (btn) { btn.classList.remove('playing'); btn.innerHTML = '<span aria-hidden="true">▶</span>'; }
+  }
+  function toggleBnPlay() {
+    const btn = app.querySelector('.bn-play');
+    if (bnTimer) { stopBnPlay(); return; }
+    if (btn) { btn.classList.add('playing'); btn.innerHTML = '<span aria-hidden="true">❚❚</span>'; }
+    bnTimer = setInterval(() => {
+      const b = bnBook(state.bn.slug);
+      if (!b) { stopBnPlay(); return; }
+      if (state.bn.index >= b.pages.length - 1) { stopBnPlay(); return; }
+      goBnPage(state.bn.index + 1);
+    }, 4500);
+  }
 
   /* ---------------- reader ---------------- */
   function openReader(id, chapterIndex) {
@@ -765,6 +977,8 @@
     if (state.view === 'home') renderHome();
     else if (state.view === 'library') renderList('library');
     else if (state.view === 'films') renderList('films');
+    else if (state.view === 'bn') renderBnList();
+    else if (state.view === 'bn-reader') renderBnReader();
     else if (state.view === 'reader') renderReader();
     else if (state.view === 'cinema') renderCinema();
   }
@@ -793,6 +1007,17 @@
       const w = findWork('film', h.id);
       if (w) { setImmersive(true); state.view = 'cinema'; state.watching = { id: h.id, index: clamp(h.index, 0, w.chapters.length - 1), playing: false, t: 0 }; renderCinema(); return; }
     }
+    if (h.view === 'bn-reader' && h.slug) {
+      const b = bnBook(h.slug);
+      if (b) { setImmersive(true); state.view = 'bn-reader'; state.bn = { slug: h.slug, index: clamp(h.index, 0, b.pages.length - 1) }; renderBnReader(); return; }
+    }
+    if (h.view === 'bn') {
+      setImmersive(false);
+      state.view = 'bn';
+      state.bn = null;
+      render();
+      return;
+    }
     if (h.view === 'library' || h.view === 'films' || h.view === 'home') {
       setImmersive(false);
       state.view = h.view;
@@ -816,6 +1041,11 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); gotoChapter(state.reading.index + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); gotoChapter(state.reading.index - 1); }
     }
+    if (state.view === 'bn-reader') {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goBnPage(state.bn.index + 1); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goBnPage(state.bn.index - 1); }
+      if (e.key === ' ') { e.preventDefault(); toggleBnPlay(); }
+    }
     if (state.view === 'cinema') {
       if (e.key === 'ArrowRight') { e.preventDefault(); seekScene(state.watching.index + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); seekScene(state.watching.index - 1); }
@@ -835,8 +1065,10 @@
     openReader(boot.id, boot.index);
   } else if (boot && boot.view === 'cinema' && boot.id != null && findWork('film', boot.id)) {
     openFilm(boot.id, boot.index);
+  } else if (boot && boot.view === 'bn-reader' && boot.slug && bnBook(boot.slug)) {
+    openBn(boot.slug, boot.index);
   } else {
-    if (boot && (boot.view === 'library' || boot.view === 'films' || boot.view === 'home')) state.view = boot.view;
+    if (boot && (boot.view === 'library' || boot.view === 'films' || boot.view === 'home' || boot.view === 'bn')) state.view = boot.view;
     renderSidebar();
     render();
   }

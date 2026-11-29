@@ -56,6 +56,47 @@ a { color: inherit; text-decoration: none; }
 .mainnav .nav-ext { color: #c2c8dc; border: 1px dashed #3a4366; }
 .mainnav .nav-ext:hover { color: var(--accent); border-color: var(--accent); border-style: solid; }
 .mainnav .nav-ext span { font-size: 10px; opacity: .8; }
+
+/* Bengali books dropdown */
+.nav-drop { position: relative; }
+.nav-drop .nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 8px 14px; border-radius: 999px; color: var(--dim);
+  font-size: 13px; font-weight: 600; transition: .18s; white-space: nowrap;
+}
+.nav-drop .nav-drop-btn:hover,
+.nav-drop.open .nav-drop-btn { color: var(--ink); background: var(--panel); }
+.nav-drop.is-active .nav-drop-btn { color: #141018; background: var(--accent); }
+.nav-drop .caret { font-size: 9px; opacity: .7; }
+.nav-menu {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 70;
+  min-width: 288px; max-height: min(70vh, 460px); overflow-y: auto;
+  padding: 8px; border-radius: 14px; border: 1px solid var(--line);
+  background: #0f1424; box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+  display: none;
+}
+.nav-drop.open .nav-menu { display: block; }
+.nav-menu-head {
+  display: block; padding: 8px 10px 10px; font-size: 10px; letter-spacing: .16em;
+  text-transform: uppercase; color: #737b99; font-weight: 700;
+  border-bottom: 1px solid rgba(42, 49, 80, .7); margin-bottom: 6px;
+}
+.nav-menu a {
+  display: block; padding: 8px 10px; border-radius: 9px; transition: background .15s;
+}
+.nav-menu a:hover, .nav-menu a:focus-visible { background: var(--panel); }
+.nav-menu a b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.nav-menu a span { display: block; font-size: 10.5px; color: var(--dim); margin-top: 1px; }
+
+/* sidebar expander */
+.side-expander .chev { flex: 0 0 auto; font-size: 9px; color: #6b7391; transition: transform .2s; }
+.side-expander.open .chev { transform: rotate(180deg); }
+.side-expander .lbl em { font-style: normal; font-size: 10px; color: #737b99; margin-left: 4px; }
+.side-sub { display: none; padding: 2px 0 6px 14px; border-left: 1px solid rgba(42, 49, 80, .9); margin-left: 22px; }
+.side-expander.open .side-sub { display: block; }
+.side-sub-item { padding: 6px 10px; font-size: 12.5px; color: #9aa0b8; gap: 0; }
+.side-sub-item .lbl { font-weight: 500; }
+.side-sub-item.active { color: var(--accent); background: rgba(255, 201, 138, .1); font-weight: 700; }
 .search { display: flex; flex: 1 1 240px; max-width: 420px; margin-left: auto; min-width: 0; }
 .search input {
   flex: 1; min-width: 0; padding: 10px 16px; font-size: 13px; color: var(--ink);
@@ -465,6 +506,109 @@ input[type="range"].slider::-moz-range-thumb { width: 14px; height: 14px; border
 /* fullscreen */
 .screen:fullscreen, .cinema:fullscreen { max-height: none; height: 100%; }
 .cinema:fullscreen .screen { flex: 1; max-height: none; aspect-ratio: auto; }
+
+/* ---------------- Bengali books ---------------- */
+.bn-card .bn-cover {
+  position: relative; aspect-ratio: 2 / 3; border-radius: 13px; overflow: hidden;
+  background: #f4efe2; border: 1px solid var(--line); transition: transform .22s, box-shadow .22s;
+}
+.bn-card:hover .bn-cover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0, 0, 0, .45); border-color: #8a7a52; }
+.bn-card .bn-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.bn-card .bn-tag {
+  position: absolute; top: 8px; left: 8px; z-index: 2;
+  font-size: 9.5px; font-weight: 700; letter-spacing: .06em;
+  padding: 3px 8px; border-radius: 999px; color: #2b1d06;
+  background: var(--accent); box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+.bn-card h3 { font-size: 14px; }
+.bn-card .sub { color: var(--dim); font-size: 11.5px; }
+.bn-card .meta { display: flex; align-items: center; gap: 7px; }
+.bn-card .meta span + span::before { content: "·"; margin-right: 7px; opacity: .55; }
+
+.bn-player {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
+  background: #06080f; min-height: 100vh;
+}
+.bn-topbar {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border-bottom: 1px solid #171d2e; background: #080b14;
+  position: sticky; top: 0; z-index: 20;
+}
+.bn-title { flex: 1; min-width: 0; }
+.bn-title b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bn-title span { display: block; font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bn-count { font-size: 11.5px; color: #c7cee2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.bn-stage {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 18px 10px; background: #0b0e18; overflow: hidden;
+}
+.bn-sheet {
+  margin: 0; background: #fff; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .65); max-width: 900px; width: 100%;
+  transition: transform .2s ease;
+}
+.bn-sheet img { width: 100%; height: auto; display: block; }
+.bn-sheet.zoomed { cursor: grab; }
+.bn-nav {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 22px; line-height: 1;
+  color: #dfe5f5; background: rgba(20, 26, 46, .92); border: 1px solid #2a3150;
+}
+.bn-nav:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.bn-nav:disabled { opacity: .25; cursor: default; }
+
+.bn-controls {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border-top: 1px solid #171d2e; border-bottom: 1px solid #171d2e; background: #080b14;
+  position: sticky; bottom: 0; z-index: 20;
+}
+.bn-slider { flex: 1; min-width: 0; }
+.bn-time { font-variant-numeric: tabular-nums; color: #c7cee2; font-size: 12px; white-space: nowrap; }
+.bn-play.playing { background: var(--gold); }
+.bn-tools { display: flex; align-items: center; gap: 8px; padding: 10px 16px; }
+.bn-hint { margin-left: auto; font-size: 11px; color: #6b7391; }
+
+.bn-side {
+  padding: 18px 16px 40px; background: #080b14; border-top: 1px solid #171d2e;
+}
+.bn-side h2 { font-size: 14px; margin-bottom: 2px; }
+.bn-side-sub { font-size: 11px; color: var(--dim); margin-bottom: 12px; }
+.bn-sugg {
+  display: flex; gap: 10px; align-items: center; width: 100%; text-align: left;
+  padding: 7px; border-radius: 11px; margin-bottom: 4px;
+}
+.bn-sugg:hover { background: #131a2c; }
+.bn-sugg-img {
+  flex: 0 0 auto; width: 44px; height: 58px; border-radius: 5px; overflow: hidden;
+  background: #f4efe2; border: 1px solid #20283c;
+}
+.bn-sugg-img img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.bn-sugg-tx { min-width: 0; }
+.bn-sugg-tx b { display: block; font-size: 12.5px; font-weight: 600; }
+.bn-sugg-tx span { display: block; font-size: 10.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (min-width: 1000px) {
+  .bn-player {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-areas: "top top" "stage side" "controls side" "tools side";
+    align-items: start;
+    max-width: 1500px; margin: 0 auto;
+  }
+  .bn-topbar { grid-area: top; }
+  .bn-stage { grid-area: stage; max-height: calc(100vh - 190px); }
+  .bn-sheet { width: auto; max-height: calc(100vh - 240px); }
+  .bn-sheet img { width: auto; max-height: calc(100vh - 240px); margin: 0 auto; }
+  .bn-controls { grid-area: controls; border-top: 1px solid #171d2e; }
+  .bn-tools { grid-area: tools; }
+  .bn-side { grid-area: side; border-top: 0; border-left: 1px solid #171d2e; height: 100%; overflow-y: auto; }
+}
+
+@media (max-width: 999px) {
+  .bn-sheet { max-width: 620px; }
+  .bn-hint { display: none; }
+  .bn-nav { width: 36px; height: 36px; font-size: 19px; }
+}
 
 /* ---------------- footer ---------------- */
 .site-foot {
