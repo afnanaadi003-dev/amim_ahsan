@@ -1356,6 +1356,15 @@
 
   let cineTimer = null;
 
+  function actFor(w, i) {
+    if (!Array.isArray(w.acts)) return null;
+    return w.acts.find(a => i >= a.from && i <= a.to) || null;
+  }
+  function setImageFor(w, i) {
+    const act = actFor(w, i);
+    return (act && act.image) || w.set || '';
+  }
+
   function renderCinema() {
     const w = findWork('film', state.watching.id);
     if (!w) return go('home');
@@ -1363,7 +1372,9 @@
     const sc = w.chapters[i];
     const total = w.chapters.length;
     const pct = total > 1 ? (i / (total - 1)) * 100 : 100;
-    const bg = w.set || w.cover;
+    const act = actFor(w, i);
+    const setSrc = setImageFor(w, i);
+    const bg = setSrc || w.cover;
     const bgStyle = bg ? `background-image:url('${esc(bg)}')` : '';
     const poster = (w.protagonist && w.protagonist.image) || w.cover;
     const dur = Math.max(90, words(sc.text) * 3);
@@ -1382,9 +1393,9 @@
           <button class="icon-btn" onclick="toggleFullscreen()" aria-label="Fullscreen">⛶</button>
         </div>
 
-        <div class="screen ${w.set ? 'has-set' : ''}" id="screen">
-          <div class="bg" style="${bgStyle}"></div>
-          ${w.set ? `<div class="set-frame" aria-hidden="true"><img src="${esc(w.set)}" alt=""></div>` : ''}
+        <div class="screen ${setSrc ? 'has-set' : ''}" id="screen">
+          <div class="bg" id="screenBg" style="${bgStyle}"></div>
+          ${setSrc ? `<div class="set-frame" aria-hidden="true"><img id="setImage" src="${esc(setSrc)}" alt=""></div>` : ''}
           <div class="stage">
             ${poster ? `<div class="poster">
               <img src="${esc(poster)}" alt="">
@@ -1392,7 +1403,7 @@
             </div>` : ''}
           </div>
           <div class="frame">
-            <span class="scene-tag" id="sceneTag">Scene ${i + 1} of ${total} · ${esc((sc.title || '').split('—')[0].slice(0, 40))}</span>
+            <span class="scene-tag" id="sceneTag">${act ? esc(act.short) + ' · ' : ''}Scene ${i + 1} of ${total} · ${esc((sc.title || '').split('—')[0].slice(0, 40))}</span>
             <h1 class="scene-title" id="sceneTitle">${esc(sc.title)}</h1>
             <div class="scene-text" id="sceneText">${esc(sc.text)}</div>
           </div>
@@ -1440,6 +1451,21 @@
                 </button>`).join('')}
             </div>
           </div>
+
+          ${Array.isArray(w.cast) && w.cast.length ? `<div class="script-panel cast-panel">
+            <h2>Main cast</h2>
+            <p class="hint">The people who built the Kursi, inherited it, and paid for it.</p>
+            <div class="cast-grid">
+              ${w.cast.map(p => `<figure class="cast-card">
+                <div class="cast-photo">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : ''}</div>
+                <figcaption>
+                  <b>${esc(p.name)}</b>
+                  <span>${esc(p.role)}</span>
+                  ${p.note ? `<p>${esc(p.note)}</p>` : ''}
+                </figcaption>
+              </figure>`).join('')}
+            </div>
+          </div>` : ''}
         </div>
       </div>`;
 
@@ -1499,8 +1525,19 @@
     state.watching.index = i;
     state.watching.t = 0;
 
+    const act = actFor(w, i);
+    const setSrc = setImageFor(w, i);
     const tag = document.getElementById('sceneTag');
-    if (tag) tag.textContent = `Scene ${i + 1} of ${total} · ${(c.title || '').split('—')[0].slice(0, 40)}`;
+    if (tag) tag.textContent = `${act ? act.short + ' · ' : ''}Scene ${i + 1} of ${total} · ${(c.title || '').split('—')[0].slice(0, 40)}`;
+    const setEl = document.getElementById('setImage');
+    if (setEl && setSrc && setEl.getAttribute('src') !== setSrc) {
+      setEl.setAttribute('src', setSrc);
+      setEl.style.animation = 'none';
+      void setEl.offsetWidth;
+      setEl.style.animation = '';
+    }
+    const bgEl = document.getElementById('screenBg');
+    if (bgEl && setSrc) bgEl.style.backgroundImage = `url('${setSrc}')`;
     const title = document.getElementById('sceneTitle');
     if (title) title.textContent = c.title;
     const text = document.getElementById('sceneText');
