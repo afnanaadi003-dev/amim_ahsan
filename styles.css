@@ -486,7 +486,36 @@ input[type="range"].slider::-moz-range-thumb { width: 14px; height: 14px; border
   margin-left: auto; flex: 0 0 auto;
   border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 20px 50px rgba(0, 0, 0, .65);
 }
+.screen .poster { position: relative; }
 .screen .poster img { width: 100%; height: 100%; object-fit: cover; }
+.screen .poster-tag {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 18px 7px 6px; text-align: center; line-height: 1.25;
+  background: linear-gradient(180deg, transparent, rgba(5, 7, 13, .94));
+}
+.screen .poster-tag b { display: block; color: #fff; font-size: 9.5px; letter-spacing: .02em; }
+.screen .poster-tag em { font-style: normal; color: #aab2c8; font-size: 8px; }
+
+/* scene set image: the upper image under the scene, with a slow stable drift */
+.screen .set-frame { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.screen .set-frame img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  animation: setDrift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.screen .set-frame::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(5, 7, 13, .35), transparent 26%, transparent 52%, rgba(5, 7, 13, .9));
+}
+@keyframes setDrift {
+  from { transform: scale(1.03) translate3d(-1%, 0, 0); }
+  to { transform: scale(1.1) translate3d(1.5%, -1%, 0); }
+}
+.screen.has-set .stage { position: relative; z-index: 1; padding-bottom: 0; }
+.screen.has-set .frame { background: linear-gradient(180deg, transparent, rgba(5, 7, 13, .94) 46%); }
+@media (prefers-reduced-motion: reduce) {
+  .screen .set-frame img { animation: none; transform: scale(1.03); }
+}
 .screen .frame {
   position: relative; z-index: 1; flex: 0 0 auto;
   padding: 0 clamp(18px, 4vw, 46px) clamp(16px, 3vw, 32px);
@@ -531,6 +560,21 @@ input[type="range"].slider::-moz-range-thumb { width: 14px; height: 14px; border
 .film-headline .free { color: #7ee2b0; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 .film-sub { color: var(--dim); font-size: 12.5px; margin-top: 4px; }
 .film-blurb { color: #c8cee0; margin-top: 12px; max-width: 72ch; line-height: 1.65; }
+
+.film-hero { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: start; }
+.film-cover {
+  aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: #0b1020;
+  border: 1px solid #1b2338; box-shadow: 0 16px 36px rgba(0, 0, 0, .45);
+}
+.film-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.film-trailer {
+  margin-top: 16px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px;
+  background: #000; border: 1px solid #1b2338;
+}
+.film-trailer iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 700px) {
+  .film-hero { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
+}
 
 .script-panel { margin-top: 26px; }
 .script-panel h2 { font-size: 15px; margin-bottom: 10px; }

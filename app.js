@@ -87,6 +87,10 @@
     chapters: b.chapters || []
   }));
   LIB.books = (LIB.books || []).concat(HISTORY_BOOKS).concat(THREE_BOOKS).concat(GREEN_BOOKS).concat(MEYE_BOOKS);
+  const RAAZ = window.PACE_RAAZ && window.PACE_RAAZ.film;
+  if (RAAZ && !(LIB.films || []).some(f => f.id === RAAZ.id)) {
+    LIB.films = (LIB.films || []).concat([RAAZ]);
+  }
   const STORE_KEY = 'pace.v2';
   const SRC_SITE = 'https://afnanaadi003-dev.github.io/amimahsanarchive/';
   const SCRIPT_SITE = 'https://afnanaadi003-dev.github.io/aiscriptgenerator/';
@@ -1359,8 +1363,13 @@
     const sc = w.chapters[i];
     const total = w.chapters.length;
     const pct = total > 1 ? (i / (total - 1)) * 100 : 100;
-    const bg = w.cover ? `background-image:url('${esc(w.cover)}')` : '';
+    const bg = w.set || w.cover;
+    const bgStyle = bg ? `background-image:url('${esc(bg)}')` : '';
+    const poster = (w.protagonist && w.protagonist.image) || w.cover;
     const dur = Math.max(90, words(sc.text) * 3);
+    const youtube = w.youtube
+      ? `<div class="film-trailer"><iframe src="https://www.youtube-nocookie.com/embed/${esc(w.youtube)}?rel=0&modestbranding=1" title="${esc(w.title)} — trailer" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`
+      : '';
 
     app.innerHTML = `
       <div class="cinema">
@@ -1373,14 +1382,18 @@
           <button class="icon-btn" onclick="toggleFullscreen()" aria-label="Fullscreen">⛶</button>
         </div>
 
-        <div class="screen" id="screen">
-          <div class="bg" style="${bg}"></div>
+        <div class="screen ${w.set ? 'has-set' : ''}" id="screen">
+          <div class="bg" style="${bgStyle}"></div>
+          ${w.set ? `<div class="set-frame" aria-hidden="true"><img src="${esc(w.set)}" alt=""></div>` : ''}
           <div class="stage">
-            <div class="poster">${w.cover ? `<img src="${esc(w.cover)}" alt="">` : ''}</div>
+            ${poster ? `<div class="poster">
+              <img src="${esc(poster)}" alt="">
+              ${w.protagonist ? `<span class="poster-tag"><b>${esc(w.protagonist.name)}</b><em>${esc(w.protagonist.role || '')}</em></span>` : ''}
+            </div>` : ''}
           </div>
           <div class="frame">
-            <span class="scene-tag">Scene ${i + 1} of ${total} · ${esc((sc.title || '').split('—')[0].slice(0, 40))}</span>
-            <h1 class="scene-title">${esc(sc.title)}</h1>
+            <span class="scene-tag" id="sceneTag">Scene ${i + 1} of ${total} · ${esc((sc.title || '').split('—')[0].slice(0, 40))}</span>
+            <h1 class="scene-title" id="sceneTitle">${esc(sc.title)}</h1>
             <div class="scene-text" id="sceneText">${esc(sc.text)}</div>
           </div>
           <div class="big-play ${state.watching.playing ? 'hidden' : ''}" id="bigPlay">
@@ -1391,22 +1404,28 @@
         <div class="cinema-controls">
           <button class="play-btn" onclick="togglePlay()" aria-label="Play or pause" id="playBtn">${state.watching.playing ? '❚❚' : '▶'}</button>
           <div class="timeline">
-            <input class="slider" type="range" min="0" max="${total - 1}" step="1" value="${i}" style="--fill:${pct}%"
+            <input class="slider" id="sceneSlider" type="range" min="0" max="${total - 1}" step="1" value="${i}" style="--fill:${pct}%"
               oninput="previewScene(this.value)" onchange="seekScene(this.value)" aria-label="Scene slider">
           </div>
           <span class="time-code" id="timeCode">${fmtTime(state.watching.t)} / ${fmtTime(dur)}</span>
         </div>
 
         <div class="cinema-body">
-          <div class="film-headline">
-            <h1>${esc(w.title)}</h1>
-            <span class="free">Free · full screenplay</span>
+          <div class="film-hero">
+            <div class="film-cover">${w.cover ? `<img src="${esc(w.cover)}" alt="">` : ''}</div>
+            <div class="film-intro">
+              <div class="film-headline">
+                <h1>${esc(w.title)}</h1>
+                <span class="free">Free · full screenplay</span>
+              </div>
+              <div class="film-sub">${esc(w.series || w.meta || '')} · ${total} scenes · ${fmtNum(w.words)} words</div>
+              <p class="film-blurb">${esc(w.blurb)}</p>
+              ${youtube}
+            </div>
           </div>
-          <div class="film-sub">${esc(w.series || w.meta || '')} · ${total} scenes · ${fmtNum(w.words)} words</div>
-          <p class="film-blurb">${esc(w.blurb)}</p>
 
           <div class="script-panel">
-            <h2>Now showing · scene ${i + 1}</h2>
+            <h2 id="nowShowing">Now showing · scene ${i + 1}</h2>
             <div class="scene-full" id="sceneFull">${paragraphise(sc.text)}</div>
           </div>
 
@@ -1468,17 +1487,50 @@
     }
   }
 
-  /* change scene in place, preserving playback state */
-  function seekScene(index, opts) {
-    opts = opts || {};
+  /* repaint the current scene in place, so the set image, the player
+     chrome and the animation stay stable while sliding between scenes */
+  function paintScene(index) {
     const w = findWork('film', state.watching.id);
     if (!w) return;
     const i = clamp(parseInt(index, 10) || 0, 0, w.chapters.length - 1);
-    const wasPlaying = state.watching.playing;
-    stopPlayback();
+    const c = w.chapters[i];
+    const total = w.chapters.length;
+    const dur = Math.max(90, words(c.text) * 3);
     state.watching.index = i;
     state.watching.t = 0;
-    renderCinema();
+
+    const tag = document.getElementById('sceneTag');
+    if (tag) tag.textContent = `Scene ${i + 1} of ${total} · ${(c.title || '').split('—')[0].slice(0, 40)}`;
+    const title = document.getElementById('sceneTitle');
+    if (title) title.textContent = c.title;
+    const text = document.getElementById('sceneText');
+    if (text) {
+      text.textContent = c.text;
+      text.style.animation = 'none';
+      void text.offsetWidth;
+      text.style.animation = '';
+    }
+    const full = document.getElementById('sceneFull');
+    if (full) full.innerHTML = paragraphise(c.text);
+    const now = document.getElementById('nowShowing');
+    if (now) now.textContent = 'Now showing · scene ' + (i + 1);
+    const code = document.getElementById('timeCode');
+    if (code) code.textContent = '0:00 / ' + fmtTime(dur);
+    const slider = document.getElementById('sceneSlider');
+    if (slider) {
+      slider.value = String(i);
+      slider.style.setProperty('--fill', (total > 1 ? (i / (total - 1)) * 100 : 100).toFixed(2) + '%');
+    }
+    document.querySelectorAll('.scene-row').forEach((row, n) => row.classList.toggle('active', n === i));
+  }
+
+  /* change scene in place, preserving playback state */
+  function seekScene(index, opts) {
+    opts = opts || {};
+    if (!state.watching) return;
+    const wasPlaying = state.watching.playing;
+    stopPlayback();
+    paintScene(index);
     syncHash();
     if (wasPlaying) startPlayback();
     if (!opts.silent) {
@@ -1500,23 +1552,8 @@
   };
 
   window.previewScene = function (n) {
-    const w = findWork('film', state.watching.id);
-    if (!w) return;
-    const idx = clamp(+n, 0, w.chapters.length - 1);
-    const title = document.querySelector('.scene-title');
-    const tag = document.querySelector('.scene-tag');
-    const text = document.getElementById('sceneText');
-    const c = w.chapters[idx];
-    if (title) title.textContent = c.title;
-    if (tag) tag.textContent = 'Scene ' + (idx + 1) + ' of ' + w.chapters.length;
-    if (text) {
-      text.textContent = c.text;
-      text.style.animation = 'none'; void text.offsetWidth; text.style.animation = '';
-    }
-    const full = document.getElementById('sceneFull');
-    if (full) full.innerHTML = paragraphise(c.text);
-    const heading = document.querySelector('.script-panel h2');
-    if (heading) heading.textContent = 'Now showing · scene ' + (idx + 1);
+    if (!state.watching) return;
+    paintScene(n);
   };
 
   window.toggleFullscreen = function () {
