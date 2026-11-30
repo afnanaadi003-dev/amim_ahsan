@@ -18,19 +18,19 @@ window.PACE_RAAZ = {
     },
     youtube: '',
     acts: [
-      { title: 'Act I · The Empty Throne', short: 'Act I', from: 0, to: 9, image: 'covers/raaz-act-1.jpg' },
-      { title: 'Act II · Whispers in the Corridors', short: 'Act II', from: 10, to: 19, image: 'covers/raaz-act-2.jpg' },
-      { title: 'Act III · The Shadow Cabinet', short: 'Act III', from: 20, to: 27, image: 'covers/raaz-act-3.jpg' },
-      { title: 'Act IV · Ghosts of 1984', short: 'Act IV', from: 28, to: 36, image: 'covers/raaz-act-4.jpg' },
-      { title: 'Act V · The Reckoning', short: 'Act V', from: 37, to: 47, image: 'covers/raaz-act-5.jpg' }
+      { title: 'Act I · The Empty Throne', short: 'Act I', from: 0, to: 9, image: 'covers/raaz-act-1.jpg', cast: ['kabir', 'dev', 'meera', 'arjun', 'sharma'] },
+      { title: 'Act II · Whispers in the Corridors', short: 'Act II', from: 10, to: 19, image: 'covers/raaz-act-2.jpg', cast: ['kabir', 'zoya', 'dev', 'arjun'] },
+      { title: 'Act III · The Shadow Cabinet', short: 'Act III', from: 20, to: 27, image: 'covers/raaz-act-3.jpg', cast: ['kabir', 'meera', 'arjun', 'sharma'] },
+      { title: 'Act IV · Ghosts of 1984', short: 'Act IV', from: 28, to: 36, image: 'covers/raaz-act-4.jpg', cast: ['kabir', 'zoya', 'dev', 'sharma'] },
+      { title: 'Act V · The Reckoning', short: 'Act V', from: 37, to: 47, image: 'covers/raaz-act-5.jpg', cast: ['kabir', 'zoya', 'dev', 'meera', 'arjun', 'sharma'] }
     ],
     cast: [
-      { name: 'Inspector Kabir Rao', role: 'Protagonist · Police', note: 'Cynical, unhurried, reads the room before the body.', image: 'covers/raaz-kabir.jpg' },
-      { name: 'Zoya Khan', role: 'Investigative journalist', note: 'Dev\'s old friend; turns an anonymous tip into a national broadcast.', image: 'covers/raaz-cast-zoya.jpg' },
-      { name: 'Dev Vardhan', role: 'The youngest son', note: 'The idealist who finds the groove beneath the seat.', image: 'covers/raaz-cast-dev.jpg' },
-      { name: 'Meera Vardhan', role: 'Daughter · media mogul', note: 'Took the red ledger, and knows exactly what it costs.', image: 'covers/raaz-cast-meera.jpg' },
-      { name: 'Arjun Vardhan', role: 'Eldest son · heir apparent', note: 'Wants continuity, and is being blackmailed for it.', image: 'covers/raaz-cast-arjun.jpg' },
-      { name: 'Home Minister Sharma', role: 'The silent partner', note: 'Co-signed 1984 and has been sealing exits ever since.', image: 'covers/raaz-cast-sharma.jpg' }
+      { key: 'kabir', name: 'Inspector Kabir Rao', role: 'Protagonist · Police', note: 'Cynical, unhurried, reads the room before the body.', image: 'covers/raaz-kabir.jpg' },
+      { key: 'zoya', name: 'Zoya Khan', role: 'Investigative journalist', note: 'Dev\'s old friend; turns an anonymous tip into a national broadcast.', image: 'covers/raaz-cast-zoya.jpg' },
+      { key: 'dev', name: 'Dev Vardhan', role: 'The youngest son', note: 'The idealist who finds the groove beneath the seat.', image: 'covers/raaz-cast-dev.jpg' },
+      { key: 'meera', name: 'Meera Vardhan', role: 'Daughter · media mogul', note: 'Took the red ledger, and knows exactly what it costs.', image: 'covers/raaz-cast-meera.jpg' },
+      { key: 'arjun', name: 'Arjun Vardhan', role: 'Eldest son · heir apparent', note: 'Wants continuity, and is being blackmailed for it.', image: 'covers/raaz-cast-arjun.jpg' },
+      { key: 'sharma', name: 'Home Minister Sharma', role: 'The silent partner', note: 'Co-signed 1984 and has been sealing exits ever since.', image: 'covers/raaz-cast-sharma.jpg' }
     ],
     chapters: [
       {

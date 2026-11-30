@@ -1364,6 +1364,17 @@
     const act = actFor(w, i);
     return (act && act.image) || w.set || '';
   }
+  function castForAct(w, act) {
+    if (!act || !Array.isArray(act.cast) || !Array.isArray(w.cast)) return [];
+    return act.cast.map(k => w.cast.find(p => p.key === k)).filter(Boolean);
+  }
+  function actCastHtml(w, act) {
+    const people = castForAct(w, act);
+    if (!people.length) return '';
+    return '<div class="cast-label">In this act</div>' +
+      people.slice(0, 4).map(p => `<span class="cast-mini">${p.image ? `<img src="${esc(p.image)}" alt="">` : ''}<b>${esc(p.name)}</b></span>`).join('') +
+      (people.length > 4 ? `<span class="cast-more">+${people.length - 4} more</span>` : '');
+  }
 
   function renderCinema() {
     const w = findWork('film', state.watching.id);
@@ -1373,6 +1384,8 @@
     const total = w.chapters.length;
     const pct = total > 1 ? (i / (total - 1)) * 100 : 100;
     const act = actFor(w, i);
+    const actIndex = act ? w.acts.indexOf(act) : -1;
+    const actPeople = castForAct(w, act);
     const setSrc = setImageFor(w, i);
     const bg = setSrc || w.cover;
     const bgStyle = bg ? `background-image:url('${esc(bg)}')` : '';
@@ -1402,10 +1415,13 @@
               ${w.protagonist ? `<span class="poster-tag"><b>${esc(w.protagonist.name)}</b><em>${esc(w.protagonist.role || '')}</em></span>` : ''}
             </div>` : ''}
           </div>
-          <div class="frame">
-            <span class="scene-tag" id="sceneTag">${act ? esc(act.short) + ' · ' : ''}Scene ${i + 1} of ${total} · ${esc((sc.title || '').split('—')[0].slice(0, 40))}</span>
-            <h1 class="scene-title" id="sceneTitle">${esc(sc.title)}</h1>
-            <div class="scene-text" id="sceneText">${esc(sc.text)}</div>
+          <div class="frame ${actPeople.length ? 'has-cast' : ''}">
+            <div class="scene-copy">
+              <span class="scene-tag" id="sceneTag">${act ? esc(act.short) + ' · ' : ''}Scene ${i + 1} of ${total} · ${esc((sc.title || '').split('—')[0].slice(0, 40))}</span>
+              <h1 class="scene-title" id="sceneTitle">${esc(sc.title)}</h1>
+              <div class="scene-text" id="sceneText">${esc(sc.text)}</div>
+            </div>
+            ${actPeople.length ? `<aside class="scene-cast" id="sceneCast" data-act="${actIndex}" aria-label="Cast in this act">${actCastHtml(w, act)}</aside>` : ''}
           </div>
           <div class="big-play ${state.watching.playing ? 'hidden' : ''}" id="bigPlay">
             <button onclick="togglePlay()" aria-label="Play">▶</button>
@@ -1420,6 +1436,16 @@
           </div>
           <span class="time-code" id="timeCode">${fmtTime(state.watching.t)} / ${fmtTime(dur)}</span>
         </div>
+
+        ${Array.isArray(w.acts) ? `<div class="act-strip" id="actStrip" role="tablist" aria-label="Acts">
+          ${w.acts.map((a, n) => {
+            const on = i >= a.from && i <= a.to;
+            const name = a.title.split('·').slice(1).join('·').trim();
+            return `<button class="act-chip ${on ? 'active' : ''}" role="tab" aria-selected="${on}" aria-controls="screen" data-act-index="${n}" onclick="seekScene(${a.from})" title="${esc(a.title)}">
+              <b>${esc(a.short)}</b><span>${esc(name)}</span>
+            </button>`;
+          }).join('')}
+        </div>` : ''}
 
         <div class="cinema-body">
           <div class="film-hero">
@@ -1538,6 +1564,26 @@
     }
     const bgEl = document.getElementById('screenBg');
     if (bgEl && setSrc) bgEl.style.backgroundImage = `url('${setSrc}')`;
+    const actIndex = act ? w.acts.indexOf(act) : -1;
+    const rail = document.getElementById('sceneCast');
+    if (rail && act && rail.dataset.act !== String(actIndex)) {
+      rail.dataset.act = String(actIndex);
+      rail.innerHTML = actCastHtml(w, act);
+    }
+    const strip = document.getElementById('actStrip');
+    if (strip) {
+      const chips = strip.querySelectorAll('.act-chip');
+      chips.forEach(ch => {
+        const on = +ch.dataset.actIndex === actIndex;
+        ch.classList.toggle('active', on);
+        ch.setAttribute('aria-selected', String(on));
+      });
+      const chip = chips[actIndex];
+      if (actIndex >= 0 && chip && strip.dataset.act !== String(actIndex)) {
+        strip.dataset.act = String(actIndex);
+        strip.scrollLeft = Math.max(0, chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2);
+      }
+    }
     const title = document.getElementById('sceneTitle');
     if (title) title.textContent = c.title;
     const text = document.getElementById('sceneText');
