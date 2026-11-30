@@ -577,8 +577,7 @@
     const wordCount = all().reduce((s, w) => s + w.words, 0);
     return `<section class="hero">
       <span class="eyebrow">The Amim Ahsan Library · free to read</span>
-      <h1>Books &amp; films, open at any page.</h1>
-      <p>Every novel, story collection and screenplay published on the Amim Ahsan Archive — collected here with the full text, a chapter slider, and a reader built for phones.</p>
+      <img class="hero-cover" src="covers/home-cover.jpg" alt="Amim Ahsan — The Truth They Never Told" width="1376" height="768">
       <div class="hero-actions">
         <button class="btn primary" onclick="go('library')">Browse the library</button>
         <button class="btn ghost" onclick="go('films')">Watch films</button>
