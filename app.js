@@ -46,6 +46,23 @@
     words: b.words || (b.chapters || []).reduce((s, c) => s + (c.text || '').trim().split(/\s+/).filter(Boolean).length, 0),
     chapters: b.chapters || []
   }));
+  const MEYE = window.PACE_MEYE || { folder: 'Meye Bela', author: 'Amim Ahsan', books: [] };
+  const MEYE_ID_BASE = 11000;
+  const MEYE_BOOKS = (MEYE.books || []).map((b, n) => ({
+    id: MEYE_ID_BASE + n,
+    kind: 'book',
+    standalone: true,
+    slug: b.slug,
+    title: b.title,
+    subtitle: b.subtitle || '',
+    series: b.series || 'Memoir',
+    genre: b.genre || 'Memoir',
+    author: b.author || MEYE.author || 'Amim Ahsan',
+    blurb: b.blurb || '',
+    cover: b.cover || '',
+    words: b.words || (b.chapters || []).reduce((s, c) => s + (c.text || '').trim().split(/\s+/).filter(Boolean).length, 0),
+    chapters: b.chapters || []
+  }));
   const HISTORY = window.PACE_HISTORY || { folder: 'History Of World', series: 'History Of World', author: 'Amim Ahsan', books: [] };
   const HISTORY_ID_BASE = 9000;
   const HISTORY_BOOKS = (HISTORY.books || []).map((b, n) => ({
@@ -64,7 +81,7 @@
     words: b.words || (b.chapters || []).reduce((s, c) => s + (c.text || '').trim().split(/\s+/).filter(Boolean).length, 0),
     chapters: b.chapters || []
   }));
-  LIB.books = (LIB.books || []).concat(HISTORY_BOOKS).concat(THREE_BOOKS).concat(GREEN_BOOKS);
+  LIB.books = (LIB.books || []).concat(HISTORY_BOOKS).concat(THREE_BOOKS).concat(GREEN_BOOKS).concat(MEYE_BOOKS);
   const STORE_KEY = 'pace.v2';
   const SRC_SITE = 'https://afnanaadi003-dev.github.io/amimahsanarchive/';
   const SCRIPT_SITE = 'https://afnanaadi003-dev.github.io/aiscriptgenerator/';
@@ -393,6 +410,11 @@
             ${GREEN_BOOKS.map(b => `<a href="#/reader/${b.id}/1" role="menuitem" class="nav-feature">
               <span class="nav-thumb"><img src="${esc(b.cover)}" alt="" loading="lazy"></span>
               <span class="nav-feature-tx"><b>${esc(b.title)}: Cutting Nothing, Creating Everything</b><span>The book · ${b.chapters.length} chapters · ${fmtNum(b.words)} words</span></span>
+            </a>`).join('')}
+            <span class="nav-menu-head">Memoir</span>
+            ${MEYE_BOOKS.map(b => `<a href="#/reader/${b.id}/1" role="menuitem" class="nav-feature">
+              <span class="nav-thumb"><img src="${esc(b.cover)}" alt="" loading="lazy"></span>
+              <span class="nav-feature-tx"><b>${esc(b.title)}</b><span>${esc(b.subtitle)} · By ${esc(b.author)} · ${b.chapters.length} chapters</span></span>
             </a>`).join('')}
             <span class="nav-menu-head">The library</span>
             <a href="#/library" role="menuitem"><b>All titles</b><span>Books and films from the archive</span></a>
@@ -1114,7 +1136,9 @@
     const isHistory = isHistoryWork(w);
     const others = LIB.books.filter(b => b.id !== w.id);
     const related = others.filter(b => b.genre === w.genre || (b.series && b.series === w.series));
-    const suggestions = related.concat(others.filter(b => related.indexOf(b) === -1)).slice(0, 12);
+    const pinned = MEYE_BOOKS.filter(b => b.id !== w.id);
+    const base = pinned.concat(related.filter(b => pinned.indexOf(b) === -1));
+    const suggestions = base.concat(others.filter(b => base.indexOf(b) === -1)).slice(0, 12);
     const backLabel = isHistory ? 'Back to History Of World' : 'Back to library';
     const byline = isHistory ? `${w.author} · ${w.series} · ${w.volume}` : `${w.author} · ${w.series || w.genre}`;
 
