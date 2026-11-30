@@ -8,6 +8,11 @@
   const LIB = window.PACE_LIBRARY || { books: [], films: [] };
   const BN = window.PACE_BN || { folder: 'জবর দে', books: [] };
   const STORIES = window.PACE_STORIES || { folder: 'ছোটগল্প বই', author: 'Amim Ahsan', stories: [] };
+  const CHOTO_GOLPO = window.PACE_CHOTO_GOLPO || { folder: 'ছোটগল্প', author: 'Amim Ahsan', stories: [] };
+  if (Array.isArray(CHOTO_GOLPO.stories) && CHOTO_GOLPO.stories.length) {
+    const have = new Set((STORIES.stories || []).map(s => s.slug));
+    CHOTO_GOLPO.stories.forEach(s => { if (!have.has(s.slug)) STORIES.stories.push(s); });
+  }
   const NOVELS = window.PACE_NOVELS || { folder: 'নভেল', author: 'Amim Ahsan', novels: [] };
   const AM = window.PACE_AM || { folder: '2 AM সিরিজ', series: '2 AM', author: 'Amim Ahsan', books: [] };
   const THREE = window.PACE_THREE || { folder: 'Three Surprises', author: 'Amim Ahsan', books: [] };
