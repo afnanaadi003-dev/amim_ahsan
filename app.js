@@ -68,6 +68,23 @@
     words: b.words || (b.chapters || []).reduce((s, c) => s + (c.text || '').trim().split(/\s+/).filter(Boolean).length, 0),
     chapters: b.chapters || []
   }));
+  const EVERGREEN = window.PACE_EVERGREEN || { folder: 'Evergreen', author: 'Amim Ahsan', books: [] };
+  const EVERGREEN_ID_BASE = 12000;
+  const EVERGREEN_BOOKS = (EVERGREEN.books || []).map((b, n) => ({
+    id: EVERGREEN_ID_BASE + n,
+    kind: 'book',
+    standalone: true,
+    slug: b.slug,
+    title: b.title,
+    subtitle: b.subtitle || '',
+    series: b.series || 'Mass-Q-Rade',
+    genre: b.genre || 'Biography',
+    author: b.author || EVERGREEN.author || 'Amim Ahsan',
+    blurb: b.blurb || '',
+    cover: b.cover || '',
+    words: b.words || (b.chapters || []).reduce((s, c) => s + (c.text || '').trim().split(/\s+/).filter(Boolean).length, 0),
+    chapters: b.chapters || []
+  }));
   const HISTORY = window.PACE_HISTORY || { folder: 'History Of World', series: 'History Of World', author: 'Amim Ahsan', books: [] };
   const HISTORY_ID_BASE = 9000;
   const HISTORY_BOOKS = (HISTORY.books || []).map((b, n) => ({
@@ -86,7 +103,7 @@
     words: b.words || (b.chapters || []).reduce((s, c) => s + (c.text || '').trim().split(/\s+/).filter(Boolean).length, 0),
     chapters: b.chapters || []
   }));
-  LIB.books = (LIB.books || []).concat(HISTORY_BOOKS).concat(THREE_BOOKS).concat(GREEN_BOOKS).concat(MEYE_BOOKS);
+  LIB.books = (LIB.books || []).concat(HISTORY_BOOKS).concat(THREE_BOOKS).concat(GREEN_BOOKS).concat(MEYE_BOOKS).concat(EVERGREEN_BOOKS);
   const RAAZ = window.PACE_RAAZ && window.PACE_RAAZ.film;
   if (RAAZ && !(LIB.films || []).some(f => f.id === RAAZ.id)) {
     LIB.films = (LIB.films || []).concat([RAAZ]);
@@ -422,6 +439,11 @@
             </a>`).join('')}
             <span class="nav-menu-head">Memoir</span>
             ${MEYE_BOOKS.map(b => `<a href="#/reader/${b.id}/1" role="menuitem" class="nav-feature">
+              <span class="nav-thumb"><img src="${esc(b.cover)}" alt="" loading="lazy"></span>
+              <span class="nav-feature-tx"><b>${esc(b.title)}</b><span>${esc(b.subtitle)} · By ${esc(b.author)} · ${b.chapters.length} chapters</span></span>
+            </a>`).join('')}
+            <span class="nav-menu-head">Mass-Q-Rade</span>
+            ${EVERGREEN_BOOKS.map(b => `<a href="#/reader/${b.id}/1" role="menuitem" class="nav-feature">
               <span class="nav-thumb"><img src="${esc(b.cover)}" alt="" loading="lazy"></span>
               <span class="nav-feature-tx"><b>${esc(b.title)}</b><span>${esc(b.subtitle)} · By ${esc(b.author)} · ${b.chapters.length} chapters</span></span>
             </a>`).join('')}
