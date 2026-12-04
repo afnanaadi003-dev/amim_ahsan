@@ -637,26 +637,9 @@
 
   function renderHome() {
     setImmersive(false);
-    const featured = LIB.books.slice(0, 6).concat(LIB.films.slice(0, 6));
-    const recent = prefs.recentlyOpened
-      .map(x => findWork(x.kind, x.id)).filter(Boolean).slice(0, 6);
     app.innerHTML = `
       ${heroHtml()}
-      ${resumeHtml()}
-      ${recent.length ? `<div class="section-head"><h2>Recently opened</h2></div>
-        <div class="grid">${recent.map(w => cardHtml(w)).join('')}</div>` : ''}
-      <div class="section-head">
-        <h2>Books</h2><p>Novels, stories and research</p>
-        <span class="spacer"></span>
-        <button class="btn ghost" onclick="go('library')">All ${LIB.books.length} books →</button>
-      </div>
-      <div class="grid">${LIB.books.slice(0, 12).map(w => cardHtml(w)).join('')}</div>
-      <div class="section-head">
-        <h2>Films</h2><p>Screenplays you can watch as a scene-by-scene cut</p>
-        <span class="spacer"></span>
-        <button class="btn ghost" onclick="go('films')">All ${LIB.films.length} films →</button>
-      </div>
-      <div class="grid">${LIB.films.map(w => cardHtml(w)).join('')}</div>`;
+    `;
   }
 
   function renderList(view) {
