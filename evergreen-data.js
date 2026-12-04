@@ -10,7 +10,7 @@ window.PACE_EVERGREEN = {
     genre: 'Biography',
     author: 'Amim Ahsan',
     cover: 'covers/book-evergreen.png',
-    blurb: 'Fifteen women. Fifteen journeys. Fifteen ways of refusing to disappear. A Mass-Q-Rade tribute to the women who became evergreen.'\n    ,\n    glassGlobe: {\n      slug: 'the-glass-globe',\n      title: 'The Glass Globe',\n      subtitle: 'A Biography',\n      series: 'Biography',\n      genre: 'Biography',\n      author: 'Amim Ahsan',\n      cover: 'covers/glass-globe.jpg',\n      blurb: 'The story of a life shaped by glass and memory.',\n    },'
+    blurb: 'Fifteen women. Fifteen journeys. Fifteen ways of refusing to disappear. A Mass-Q-Rade tribute to the women who became evergreen.'\n    ,\n    glassGlobe: {\n      slug: 'the-glass-globe',\n      title: 'The Glass Globe',\n      subtitle: 'A Biography',\n      series: 'Biography',\n      genre: 'Biography',\n      author: 'Amim Ahsan',\n      cover: 'covers/glass-globe.jpg',\n      blurb: 'The story of a life shaped by glass and memory.',\n    }
     chapters: [
       {
         title: 'Introduction: The Mass-Q-Rade',

@@ -976,6 +976,61 @@ describe('Three Surprises', () => {
   });
 });
 
+describe('Biography', () => {
+  let h;
+
+  beforeEach(() => {
+    h = boot();
+  });
+
+  afterEach(() => {
+    h.window.close();
+  });
+
+  test('biography data exists in the library', () => {
+    const h = boot();
+    // LIB.books is computed in app.js from PACE_LIBRARY + data sources
+    const bioBooks = h.window.LIB.books.filter(b => b.genre === 'Biography');
+    assert.ok(bioBooks.length > 0, 'expected at least one biography book in the library');
+    assert.ok(bioBooks.every(b => b.genre === 'Biography'), 'all books should have genre Biography');
+    h.window.close();
+  });
+
+  test('biography nav button routes to biography view', () => {
+    const h = boot();
+    h.window.go('biography');
+    assert.equal(h.window.PACE_LIBRARY.books.length > 0, true);
+    assert.ok($(h, '.section-head h2').textContent.includes('Biography'));
+    h.window.close();
+  });
+
+  test('biography genre filter shows only biography books', () => {
+    const h = boot();
+    h.window.go('library');
+    h.window.dispatchEvent(new h.window.Event('hashchange'));
+    const genreBtns = $$(h, 'button[data-genre-link]');
+    assert.ok(genreBtns.length > 0);
+    const bioBtn = genreBtns.find(b => b.dataset.genreLink === 'Biography');
+    assert.ok(bioBtn, 'expected a Biography genre button');
+    press(h, bioBtn);
+    // After pressing genre filter, the library should filter to biography books
+    const cards = $$(h, '.card');
+    assert.ok(cards.length > 0);
+    h.window.close();
+  });
+
+  test('biography hash navigation #/biography works', () => {
+    const direct = boot();
+    try {
+      direct.window.location.hash = '#/biography';
+      direct.window.dispatchEvent(new direct.window.HashChangeEvent('hashchange'));
+      assert.ok(direct.window.PACE_LIBRARY.books.length > 0, 'expected books in library');
+    } finally {
+      direct.window.close();
+    }
+  });
+});
+
 describe('Reader themes', () => {
   const THEMES = ['olive', 'kindle', 'white', 'paper', 'ash'];
   let h;

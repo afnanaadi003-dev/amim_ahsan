@@ -474,6 +474,7 @@
             ${STORIES.stories.map(s => `<a href="#/stories/${s.slug}/1" role="menuitem"><b>${esc(s.title)}</b><span>By Amim Ahsan · ${s.pages.length} pages</span></a>`).join('')}
           </div>
         </div>
+        <button data-view="films" data-tab="film" class="${state.view === 'films' ? 'active' : ''}">Films</button>
         <button data-view="greenworld" class="${state.view === 'greenworld' ? 'active' : ''}">Philosophy</button>
         <button data-view="biography" class="${state.view === 'biography' ? 'active' : ''}">Biography</button>
         <button data-view="evergreen" class="${state.view === 'evergreen' ? 'active' : ''}">Evergreen</button>
@@ -1854,6 +1855,7 @@
     else if (state.view === 'bn-reader') renderBnReader();
     else if (state.view === 'reader') renderReader();
     else if (state.view === 'cinema') renderCinema();
+    else if (state.view === 'biography') renderBiography();
   }
 
   function render(opts) {
@@ -1865,6 +1867,20 @@
       const input = document.getElementById('q');
       if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     }
+  }
+
+  function renderBiography() {
+    setImmersive(false);
+    const bioBooks = LIB.books.filter(w => w.genre === 'Biography');
+    app.innerHTML = `
+      <div class="section-head">
+        <h2>Biography</h2>
+        <p>Biography books from the archive</p>
+        <span class="spacer"></span>
+        <span class="count">${bioBooks.length} titles</span>
+      </div>
+      <div class="grid">${bioBooks.map(w => cardHtml(w)).join('')}</div>
+    `;
   }
 
   window.go = function (v) { go(v); };
@@ -1944,6 +1960,19 @@
       if (h.view === 'films') state.tab = 'film';
       else if (h.view === 'library') state.tab = 'all';
       render();
+    }
+    if (h.view === 'biography') {
+      setImmersive(false);
+      state.view = 'biography';
+      renderBiography();
+      return;
+    }
+    if (h.view === 'evergreen') {
+      setImmersive(false);
+      state.view = 'evergreen';
+      state.bn = null;
+      render();
+      return;
     }
   });
 
