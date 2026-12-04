@@ -449,13 +449,6 @@
             </a>`).join('')}
             <span class="nav-menu-head">The library</span>
             <a href="#/library" role="menuitem"><b>All titles</b><span>Books and films from the archive</span></a>
-          </div>
-        </div>
-        <button data-view="films" data-tab="film" class="${state.view === 'films' ? 'active' : ''}">Films</button>
-        <div class="nav-drop ${state.view === 'bn' || state.view === 'bn-reader' || state.view === 'stories' || state.view === 'novels' || state.view === 'series' ? 'is-active' : ''}">
-          <button class="nav-drop-btn" type="button" data-view="bn" aria-haspopup="true" aria-expanded="false">Bengali Books <span class="caret" aria-hidden="true">▾</span></button>
-          <div class="nav-menu" role="menu">
-            <div class="nav-sub">
               <button class="nav-sub-btn" type="button" aria-haspopup="true" aria-expanded="false">
                 <span>উপন্যাস <em>Novel</em></span><span class="chev" aria-hidden="true">›</span>
               </button>
@@ -482,6 +475,8 @@
           </div>
         </div>
         <button data-view="greenworld" class="${state.view === 'greenworld' ? 'active' : ''}">Philosophy</button>
+        <button data-view="biography" class="${state.view === 'biography' ? 'active' : ''}">Biography</button>
+        <button data-view="evergreen" class="${state.view === 'evergreen' ? 'active' : ''}">Evergreen</button>
         <a class="nav-ext" href="${SCRIPT_SITE}" target="_blank" rel="noopener">Script Writer <span aria-hidden="true">↗</span></a>
       </nav>
       <span class="badge-free">Free · no login</span>
@@ -1831,6 +1826,19 @@
     window.scrollTo({ top: 0 });
   }
 
+  function renderEvergreen() {
+    setImmersive(false);
+    app.innerHTML = `
+      <div class="section-head">
+        <h2>Evergreen</h2>
+        <p>Mass-Q-Rade collection by Amim Ahsan</p>
+        <span class="spacer"></span>
+        <span class="count">${EVERGREEN_BOOKS.length} books</span>
+      </div>
+      <div class="grid">${EVERGREEN_BOOKS.map(b => cardHtml(b)).join('')}</div>
+    `;
+  }
+
   /* ---------------- boot ---------------- */
   function renderMain() {
     if (state.view === 'home') renderHome();
@@ -1842,6 +1850,7 @@
     else if (state.view === 'series') { if (state.bn) renderBnReader(); else renderSeries(); }
     else if (state.view === 'history') renderHistory();
     else if (state.view === 'greenworld') renderGreenWorld();
+    else if (state.view === 'evergreen') renderEvergreen();
     else if (state.view === 'bn-reader') renderBnReader();
     else if (state.view === 'reader') renderReader();
     else if (state.view === 'cinema') renderCinema();

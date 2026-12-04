@@ -1,0 +1,12 @@
+{
+  "name": "pace-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PACE — free books & films from the Amim Ahsan Archive",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.0"
+  }
+}

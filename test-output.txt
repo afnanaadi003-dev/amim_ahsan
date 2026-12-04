@@ -1,0 +1,113 @@
+
+> pace-library@1.0.0 test
+> node --test
+
+▶ Bengali book data
+  ✔ every book has a title, Latin title, slug and page images (657.7165ms)
+  ✔ every book has a cover image on disk (0.8665ms)
+  ✔ lists every Bengali book with its cover image (310.9906ms)
+✔ Bengali book data (971.3367ms)
+▶ BN reader
+  ✔ shows the book title, first page, page counter and limits (188.338ms)
+  ✔ suggests every other book and opens the clicked suggestion (135.1265ms)
+  ✔ turns pages with the next/previous buttons and the slider (140.7022ms)
+  ✔ supports arrow keys and clamps at the first and last page (845.7551ms)
+  ✔ autoplay advances pages and stops on the last page (123.7317ms)
+  ✔ like toggles, updates the count and survives page turns (107.3152ms)
+  ✔ love toggles independently of like (151.4737ms)
+  ✔ comments post in order, clear the input and persist (102.5502ms)
+  ✔ comments are scoped to their book (169.0992ms)
+  ✔ rejects blank comments (96.818ms)
+  ✔ renders comment text literally instead of as HTML (106.6945ms)
+  ✔ restores likes, loves and comments in a fresh session (175.1981ms)
+  ✔ opens directly from a #/bn-reader hash (109.4703ms)
+✔ BN reader (2453.9456ms)
+▶ Bengali stories
+  ✔ every story has a title, author, cover and text pages (46.0348ms)
+  ✔ lists every story with its cover, name and By Amim Ahsan (110.9472ms)
+  ✔ opens a story in the reader with byline, text and page controls (95.4797ms)
+  ✔ turns story pages and returns to the stories list (113.4554ms)
+  ✔ suggests other stories and opens them (90.9479ms)
+  ✔ story likes, loves and comments persist under the story slug (77.1863ms)
+  ✔ opens a story directly from a #/stories hash (112.8688ms)
+✔ Bengali stories (647.4715ms)
+▶ Bengali novels
+  ✔ both novels have a title, author, cover and text pages (47.6244ms)
+  ✖ hover submenu offers উপন্যাস / Novel and both novels (64.1968ms)
+  ✔ toggling the Novel submenu does not navigate away (87.2224ms)
+  ✔ lists every novel with its cover, name and By Amim Ahsan (79.9636ms)
+  ✔ opens a novel in the reader and returns to the novels list (123.2895ms)
+  ✔ suggests the other novel only (103.2394ms)
+  ✔ novel reactions and comments persist under the novel slug (101.6296ms)
+  ✔ opens a novel directly from a #/novels hash (101.0471ms)
+✖ Bengali novels (708.8793ms)
+▶ 2 AM series
+  ✔ both books have a title, cover and readable text pages (44.831ms)
+  ✖ the Bengali nav exposes the 2 AM series submenu (53.7231ms)
+  ✔ lists both books with their covers and byline (94.8221ms)
+  ✔ opens a book in the reader, turns pages and returns to the series (115.9521ms)
+  ✔ suggests the other book in the series only (121.0148ms)
+  ✔ opens a series book directly from a #/series hash (116.5595ms)
+✖ 2 AM series (547.6235ms)
+▶ History Of World
+  ✔ Volume 1 carries the full manuscript and a cover on disk (45.0145ms)
+  ✔ the Books nav reveals History Of World with a cover thumbnail (74.5341ms)
+  ✔ the shelf lists Volume 1 with cover, subtitle and volume tag (68.1002ms)
+  ✔ opens in the chapter reader, turns the chapter and returns to the shelf (121.0504ms)
+  ✔ opens the shelf and a chapter directly from the URL hash (124.5675ms)
+✔ History Of World (434.2074ms)
+▶ Three Surprises
+  ✔ the novel carries the full manuscript and a cover on disk (48.7571ms)
+  ✔ the Books nav carries Three Surprises with a cover thumbnail (51.5525ms)
+  ✔ the reader justifies the text and offers the next books on the right (67.2916ms)
+  ✔ a suggestion opens that book in the reader (71.0857ms)
+  ✔ the play button advances chapters like a player (100.1185ms)
+✔ Three Surprises (339.2176ms)
+▶ Reader themes
+  ✔ ships five reader palettes and opens on the dark ash theme (56.8769ms)
+  ✔ the ◐ button cycles through all five palettes and remembers the choice (72.1408ms)
+  ✔ carries old theme preferences over to the new palettes (269.0375ms)
+✔ Reader themes (398.2914ms)
+ℹ tests 50
+ℹ suites 8
+ℹ pass 48
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107496.2683
+
+✖ failing tests:
+
+test at tests\bn-reader.test.js:589:3
+✖ hover submenu offers উপন্যাস / Novel and both novels (64.1968ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /উপন্যাস/. Input:
+  
+  '2 AM সিরিজ Series›'
+  
+      at TestContext.<anonymous> (F:\A - My Writings\Pace\tests\bn-reader.test.js:592:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2 AM সিরিজ Series›',
+    expected: /উপন্যাস/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\bn-reader.test.js:720:3
+✖ the Bengali nav exposes the 2 AM series submenu (53.7231ms)
+  AssertionError [ERR_ASSERTION]: expected the Bengali Books nav button
+      at TestContext.<anonymous> (F:\A - My Writings\Pace\tests\bn-reader.test.js:734:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
