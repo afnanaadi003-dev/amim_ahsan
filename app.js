@@ -108,6 +108,7 @@
   if (RAAZ && !(LIB.films || []).some(f => f.id === RAAZ.id)) {
     LIB.films = (LIB.films || []).concat([RAAZ]);
   }
+  window.LIB = LIB;
   const STORE_KEY = 'pace.v2';
   const SRC_SITE = 'https://afnanaadi003-dev.github.io/amimahsanarchive/';
   const SCRIPT_SITE = 'https://afnanaadi003-dev.github.io/aiscriptgenerator/';
@@ -608,7 +609,6 @@
         <span class="stat"><b>${bookCount}</b> books</span>
         <span class="stat"><b>${filmCount}</b> films</span>
         <span class="stat"><b>${fmtNum(wordCount)}</b> words</span>
-        <span class="stat"><b>0</b> logins</span>
       </div>
     </section>`;
   }
