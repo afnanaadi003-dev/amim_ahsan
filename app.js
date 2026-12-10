@@ -596,19 +596,11 @@
   }
 
   function heroHtml() {
-    const bookCount = LIB.books.length, filmCount = LIB.films.length;
-    const wordCount = all().reduce((s, w) => s + w.words, 0);
     return `<section class="hero">
       <span class="eyebrow">The Amim Ahsan Library · free to read</span>
       <img class="hero-cover" src="covers/home-cover.jpg" alt="Amim Ahsan — The Truth They Never Told" width="1376" height="768">
       <div class="hero-actions">
         <button class="btn primary" onclick="go('library')">Browse the library</button>
-        <button class="btn ghost" onclick="go('films')">Watch films</button>
-      </div>
-      <div class="hero-stats">
-        <span class="stat"><b>${bookCount}</b> books</span>
-        <span class="stat"><b>${filmCount}</b> films</span>
-        <span class="stat"><b>${fmtNum(wordCount)}</b> words</span>
       </div>
     </section>`;
   }
